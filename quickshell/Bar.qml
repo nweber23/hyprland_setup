@@ -132,7 +132,7 @@ PanelWindow {
 
         // controls for the focused window (some apps draw no title bar): float, maximize, close
         BarGroup {
-            visible: bar.shows("windowctl") && Hyprland.activeToplevel !== null
+            visible: bar.shows("windowctl")
             padding: 3; spacing: 2
             Repeater {
                 model: [
