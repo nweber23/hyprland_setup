@@ -130,26 +130,6 @@ PanelWindow {
             }
         }
 
-        // controls for the focused window (some apps draw no title bar): float, maximize, close
-        BarGroup {
-            visible: bar.shows("windowctl") && Hyprland.activeToplevel !== null
-            padding: 3; spacing: 2
-            Repeater {
-                model: [
-                    { icon: "filter_none", dsp: "hl.dsp.window.float({ action = \"toggle\" })" },
-                    { icon: "crop_square", dsp: "hl.dsp.window.fullscreen({ mode = \"maximized\" })" },
-                    { icon: "close", dsp: "hl.dsp.window.close()", danger: true }
-                ]
-                delegate: BarChip {
-                    required property var modelData
-                    fillColor: modelData.danger && hovered ? Theme.error : "transparent"
-                    implicitWidth: 28
-                    onClicked: Quickshell.execDetached(["hyprctl", "dispatch", modelData.dsp])
-                    Icon { name: modelData.icon; size: 16 }
-                }
-            }
-        }
-
         BarGroup {
             id: mediaGroup
             visible: bar.shows("media") && bar.player !== null
