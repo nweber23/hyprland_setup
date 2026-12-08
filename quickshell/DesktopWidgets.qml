@@ -46,6 +46,12 @@ PanelWindow {
         pomodoro: { x: win.width - 280 - 56, y: 96 },
         todo: { x: win.width - 280 - 56, y: 96 + 336 + 16 }
     })
+    readonly property var widgetList: [{ id: "clock", name: "Clock" }, { id: "battery", name: "Battery" }, { id: "music", name: "Music" }, { id: "pomodoro", name: "Pomodoro" }, { id: "todo", name: "To-do" }]
+    function on(id) { return Settings.widgets && Settings.widgetsHidden.indexOf(id) < 0 }
+    function toggleWidget(id) {
+        const h = Settings.widgetsHidden
+        Settings.set("widgetsHidden", h.indexOf(id) < 0 ? h.concat([id]) : h.filter(x => x !== id))
+    }
     function stored(id) { return Settings.widgetLayout[win.screen.name + ":" + id] ?? null }
     function baseX(id) { const l = stored(id); return l ? l.x : defaults[id].x }
     function baseY(id) { const l = stored(id); return l ? l.y : defaults[id].y }
@@ -74,7 +80,7 @@ PanelWindow {
     // ---- pomodoro (the Tools timer) ----
     Rectangle {
         id: pomoBox
-        visible: Settings.widgets && opacity > 0.01
+        visible: win.on("pomodoro") && opacity > 0.01
         opacity: win.hideAlpha; Behavior on opacity { NumberAnimation { duration: 200 } }
         x: win.posX("pomodoro"); y: win.posY("pomodoro"); scale: win.scaleOf("pomodoro"); transformOrigin: Item.TopLeft
         width: 280; height: 336; radius: 24
@@ -150,7 +156,7 @@ PanelWindow {
     // ---- to-do ----
     Rectangle {
         id: todoBox
-        visible: Settings.widgets && opacity > 0.01
+        visible: win.on("todo") && opacity > 0.01
         opacity: win.hideAlpha; Behavior on opacity { NumberAnimation { duration: 200 } }
         x: win.posX("todo"); y: win.posY("todo"); scale: win.scaleOf("todo"); transformOrigin: Item.TopLeft
         width: 280; height: todoCol.implicitHeight + 36; radius: 24
@@ -214,7 +220,7 @@ PanelWindow {
     // ---- clock + weather ----
     ColumnLayout {
         id: clockBox
-        visible: Settings.widgets
+        visible: win.on("clock")
         x: win.posX("clock"); y: win.posY("clock"); scale: win.scaleOf("clock"); transformOrigin: Item.TopLeft
         spacing: 0
         layer.enabled: true
@@ -234,7 +240,7 @@ PanelWindow {
     // ---- battery ----
     Rectangle {
         id: batBox
-        visible: Settings.widgets
+        visible: win.on("battery")
         x: win.posX("battery"); y: win.posY("battery"); scale: win.scaleOf("battery"); transformOrigin: Item.TopLeft
         width: 210; height: 76; radius: 18
         color: Qt.alpha(Theme.surface_container, 0.75)
@@ -263,7 +269,7 @@ PanelWindow {
     // the bars rise out of the top of the music card
     Row {
         id: vizBox
-        visible: Settings.widgets && win.player !== null
+        visible: win.on("music") && win.player !== null
         x: musicBox.x + 8 * musicBox.scale; y: musicBox.y - (height + 6) * musicBox.scale; scale: musicBox.scale; transformOrigin: Item.TopLeft
         width: musicBox.width - 16; height: 58
         spacing: 3
@@ -289,7 +295,7 @@ PanelWindow {
     // ---- music ----
     Rectangle {
         id: musicBox
-        visible: Settings.widgets && win.player !== null
+        visible: win.on("music") && win.player !== null
         x: win.posX("music"); y: win.posY("music"); scale: win.scaleOf("music"); transformOrigin: Item.TopLeft
         width: 360; height: 76; radius: 18
         color: Qt.alpha(Theme.surface_container, 0.75)
@@ -360,7 +366,15 @@ PanelWindow {
         RowLayout {
             id: strip
             anchors.centerIn: parent; spacing: 14
-            Text { textFormat: Text.PlainText; text: "Drag to move  ·  scroll to resize"; color: Theme.on_surface_variant; font.family: Theme.mono; font.pixelSize: 12 }
+            Text { textFormat: Text.PlainText; text: "Drag to move  ·  scroll to resize  ·"; color: Theme.on_surface_variant; font.family: Theme.mono; font.pixelSize: 12 }
+            Repeater { model: win.widgetList
+                delegate: Rectangle { required property var modelData
+                    readonly property bool shown: Settings.widgetsHidden.indexOf(modelData.id) < 0
+                    implicitWidth: cl.implicitWidth + 24; implicitHeight: 30; radius: 15
+                    color: shown ? Theme.accent : (cm.containsMouse ? Theme.cardHigh : Theme.card)
+                    Text { id: cl; anchors.centerIn: parent; textFormat: Text.PlainText; text: (parent.shown ? "✓ " : "+ ") + modelData.name
+                           color: parent.shown ? Theme.on_primary : Theme.on_surface; font.family: Theme.mono; font.pixelSize: 12 }
+                    MouseArea { id: cm; anchors.fill: parent; hoverEnabled: true; onClicked: win.toggleWidget(modelData.id) } } }
             Rectangle { implicitWidth: rl.implicitWidth + 24; implicitHeight: 30; radius: 15; color: rm.containsMouse ? Theme.cardHigh : Theme.card
                 Text { id: rl; anchors.centerIn: parent; textFormat: Text.PlainText; text: "Reset"; color: Theme.on_surface; font.family: Theme.mono; font.pixelSize: 12 }
                 MouseArea { id: rm; anchors.fill: parent; hoverEnabled: true; onClicked: win.resetLayout() } }

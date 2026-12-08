@@ -29,6 +29,7 @@ Singleton {
         { name: "VS Code", id: "com.microsoft.VSCode", cls: "com.microsoft.VSCode", icon: "vscode" }
     ]
     onClickEffectChanged: Quickshell.execDetached(["sh", "-c", 'mkdir -p "$HOME/.cache/quickshell"; echo "$1" > "$HOME/.cache/quickshell/ripple.txt"', "sh", clickEffect ? "1" : "0"])   // read by the click bind in hyprland.lua
+    property var widgetsHidden: []       // desktop widgets that are switched off: clock battery music pomodoro todo
     property var widgetLayout: ({})      // where the desktop widgets were dragged to: { "<screen>:<widget>": { x, y, s } }
     property var mutedApps: []           // notifications from these apps skip the pop-up but stay in the history
     property bool noiseSuppression: false // the "Clean microphone" is the default microphone
@@ -43,7 +44,7 @@ Singleton {
     property int repeatRate: 25          // key repeats per second
     property int repeatDelay: 600        // ms before a held key repeats
 
-    readonly property var keys: ["lockMinutes", "screenOffMinutes", "popupSeconds", "themeMode", "suspendMinutes", "autoSaver", "dock", "widgets", "autoHideWidgets", "visualizer", "wallpaperEffect", "clickEffect", "reduceMotion", "barPosition", "barAutohide", "barHidden", "dockApps", "widgetLayout",
+    readonly property var keys: ["lockMinutes", "screenOffMinutes", "popupSeconds", "themeMode", "suspendMinutes", "autoSaver", "dock", "widgets", "autoHideWidgets", "visualizer", "wallpaperEffect", "clickEffect", "reduceMotion", "barPosition", "barAutohide", "barHidden", "dockApps", "widgetLayout", "widgetsHidden",
                                  "liveOnBattery", "noiseSuppression", "mutedApps", "naturalScroll", "tapToClick", "disableTyping", "pointerSpeed", "scrollSpeed", "accelProfile",
                                  "repeatRate", "repeatDelay"]
     readonly property var allowed: ({ themeMode: ["dark", "light"], accelProfile: ["adaptive", "flat"], wallpaperEffect: ["circle", "fade", "wipe", "zoom", "random"], barPosition: ["top", "bottom"] })
